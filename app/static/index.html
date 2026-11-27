@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fb">
+  <meta name="description" content="Painel demonstrativo de produtos, saldos e movimentações de estoque.">
+  <title>Visão geral · StockFlow</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="StockFlow, início"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="m14 3 10 5.5v11L14 25 4 19.5v-11L14 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.5 8.7 9.5 5.5 9.5-5.5M14 14v10M9 5.8l10 5.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>Stock<span>Flow</span></a>
+      <nav class="main-nav" aria-label="Navegação principal"><a class="nav-link active" href="/" aria-current="page">Visão geral</a><a class="nav-link" href="/api-docs">Referência da API <span aria-hidden="true">↗</span></a></nav>
+      <div class="connection-state" id="connection-state" role="status"><span class="status-dot" aria-hidden="true"></span><span id="connection-label">Conectando…</span></div>
+    </div>
+  </header>
+  <main id="main" class="page-container" tabindex="-1">
+    <noscript><div class="notice error-notice">O painel precisa de JavaScript para consultar a API. A especificação continua disponível em <a href="/api/openapi.json">OpenAPI JSON</a>.</div></noscript>
+    <div class="demo-notice"><span class="demo-label">DEMO LOCAL</span><p>Ambiente sem autenticação. Use apenas dados fictícios.</p></div>
+    <div id="global-error" class="notice error-notice" role="alert" hidden><p id="global-error-message"></p><button type="button" class="text-button" id="retry-all">Tentar novamente</button></div>
+    <section class="page-heading" aria-labelledby="page-title"><div><p class="eyebrow">CONTROLE DE ESTOQUE</p><h1 id="page-title">Tudo no seu lugar.</h1><p class="muted">Produtos, saldos e cada movimentação. Uma visão clara da operação.</p></div><button type="button" class="button button-primary" id="new-product"><span class="plus" aria-hidden="true">+</span> Novo produto</button></section>
+    <section class="stats-grid" aria-label="Resumo do estoque" id="summary" aria-busy="true">
+      <article class="stat-card"><div class="stat-top"><span>Produtos cadastrados</span><span class="stat-icon blue" aria-hidden="true">▦</span></div><strong id="stat-products">—</strong><span class="stat-caption">Seu catálogo de itens</span></article>
+      <article class="stat-card"><div class="stat-top"><span>Unidades em estoque</span><span class="stat-icon slate" aria-hidden="true">▤</span></div><strong id="stat-units">—</strong><span class="stat-caption">Saldo disponível agora</span></article>
+      <article class="stat-card"><div class="stat-top"><span>Precisam de atenção</span><span class="stat-icon amber" aria-hidden="true">!</span></div><strong id="stat-low">—</strong><span class="stat-caption">No mínimo ou abaixo</span></article>
+      <article class="stat-card value-card"><div class="stat-top"><span>Valor de referência</span><span class="stat-icon green" aria-hidden="true">↗</span></div><strong id="stat-value">—</strong><span class="stat-caption">Saldo × preço atual do catálogo</span></article>
+    </section>
+    <div class="dashboard-grid">
+      <section class="panel products-panel" aria-labelledby="products-title">
+        <div class="panel-heading"><div><h2 id="products-title">Seu catálogo <span id="products-count" class="count-pill">—</span></h2><p class="muted small">Encontre um item e acompanhe o saldo.</p></div><button type="button" id="refresh-products" class="icon-button" aria-label="Atualizar catálogo" title="Atualizar catálogo">↻</button></div>
+        <form id="product-filters" class="filters" role="search">
+          <div class="filter-search"><label for="search-query">Buscar produto</label><input id="search-query" type="search" name="q" maxlength="80" placeholder="Nome ou SKU" autocomplete="off"></div>
+          <div class="filter-stock"><label for="stock-filter">Situação do estoque</label><select id="stock-filter" name="stock"><option value="all">Todos os produtos</option><option value="low">Estoque baixo</option><option value="zero">Sem estoque</option></select></div>
+          <button class="button button-secondary filter-submit" type="submit">Filtrar</button>
+        </form>
+        <div class="list-status"><p id="product-result-label" class="small muted">Carregando catálogo…</p><button type="button" id="clear-filters" class="text-button" hidden>Limpar filtros</button></div>
+        <div id="products-error" class="inline-error" role="alert" hidden></div>
+        <div class="table-wrap" id="products-region" aria-busy="true">
+          <table class="products-table"><caption class="visually-hidden">Produtos e saldos atuais. Use as ações para editar ou movimentar cada item.</caption><thead><tr><th scope="col">Produto</th><th scope="col">Saldo</th><th scope="col">Preço unitário</th><th scope="col"><span class="visually-hidden">Ações</span></th></tr></thead><tbody id="products-body"><tr><td colspan="4" class="loading-cell"><span class="loading-dot" aria-hidden="true"></span> Consultando produtos…</td></tr></tbody></table>
+        </div>
+        <div id="products-empty" class="empty-state" hidden><span class="empty-symbol" aria-hidden="true">▦</span><h3 id="products-empty-title">Seu estoque começa aqui.</h3><p id="products-empty-description">Cadastre um produto e registre a primeira entrada.</p><button type="button" class="button button-primary" id="empty-new-product">Cadastrar primeiro produto</button></div>
+        <nav class="pagination" id="product-pagination" aria-label="Paginação de produtos" hidden><span id="product-page-label"></span><div><button type="button" class="page-button" id="products-prev" aria-label="Página anterior de produtos">←</button><button type="button" class="page-button" id="products-next" aria-label="Próxima página de produtos">→</button></div></nav>
+      </section>
+      <aside class="panel history-panel" aria-labelledby="history-title">
+        <div class="panel-heading"><div><p class="eyebrow">RASTRO DA OPERAÇÃO</p><h2 id="history-title">Movimentações</h2></div><span class="history-mark" aria-hidden="true">↕</span></div>
+        <div class="history-filter"><label for="movement-kind-filter" class="visually-hidden">Filtrar movimentações por tipo</label><select id="movement-kind-filter"><option value="">Entradas e saídas</option><option value="in">Somente entradas</option><option value="out">Somente saídas</option></select></div>
+        <div id="movements-error" class="inline-error" role="alert" hidden></div>
+        <ol class="movement-list" id="movement-list" aria-busy="true"><li class="history-placeholder">Consultando histórico…</li></ol>
+        <div id="movements-empty" class="history-empty" hidden><span aria-hidden="true">↕</span><h3>Nenhuma movimentação.</h3><p>As entradas e saídas aparecerão aqui com o saldo resultante.</p></div>
+        <nav class="pagination history-pagination" id="movement-pagination" aria-label="Paginação de movimentações" hidden><span id="movement-page-label"></span><div><button class="page-button" id="movements-prev" type="button" aria-label="Movimentações anteriores">←</button><button class="page-button" id="movements-next" type="button" aria-label="Próximas movimentações">→</button></div></nav>
+        <p class="history-note">Cada entrada e saída mantém um registro no histórico.</p>
+      </aside>
+    </div>
+    <p class="page-note">Saldo organizado, decisões mais claras.</p>
+  </main>
+  <footer class="site-footer"><span>StockFlow</span><p>Projeto demonstrativo · Estoque local com dados fictícios</p><a href="/api-docs">Documentação da API →</a></footer>
+
+  <dialog id="product-dialog" class="form-dialog" aria-labelledby="product-dialog-title" aria-describedby="product-dialog-description">
+    <div class="dialog-heading"><div><p class="eyebrow" id="product-dialog-eyebrow">CATÁLOGO</p><h2 id="product-dialog-title">Novo produto</h2></div><button class="icon-button dialog-close" type="button" aria-label="Fechar formulário de produto" data-close="product-dialog">×</button></div>
+    <p class="dialog-description" id="product-dialog-description">Cadastre as informações básicas. O saldo inicial será zero.</p>
+    <form id="product-form">
+      <div class="form-error" id="product-form-error" role="alert" hidden></div>
+      <div class="form-grid">
+        <div class="field field-wide"><label for="product-name">Nome do produto</label><input id="product-name" name="name" required minlength="2" maxlength="100" placeholder="Ex.: Caderno de laboratório" autocomplete="off" aria-describedby="product-name-error"><p id="product-name-error" class="field-error" hidden></p></div>
+        <div class="field field-wide"><label for="product-sku">SKU <span class="field-suffix">identificador único</span></label><input id="product-sku" name="sku" required minlength="2" maxlength="32" placeholder="LAB-001" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="product-sku-help product-sku-error"><p class="field-help" id="product-sku-help">Use letras, números, ponto, hífen ou sublinhado. O SKU é preservado após o cadastro.</p><p id="product-sku-error" class="field-error" hidden></p></div>
+        <div class="field"><label for="product-price">Preço unitário <span class="field-suffix">R$</span></label><input id="product-price" name="unit_price_cents" type="text" inputmode="decimal" maxlength="15" value="0,00" required placeholder="0,00" aria-describedby="product-price-help product-price-error"><p class="field-help" id="product-price-help">Use vírgula para os centavos.</p><p id="product-price-error" class="field-error" hidden></p></div>
+        <div class="field"><label for="product-min-stock">Estoque mínimo</label><input id="product-min-stock" name="min_stock" type="number" inputmode="numeric" step="1" min="0" max="1000000" value="0" required aria-describedby="product-min-stock-help product-min-stock-error"><p class="field-help" id="product-min-stock-help">Referência para sinalizar reposição.</p><p id="product-min-stock-error" class="field-error" hidden></p></div>
+      </div>
+      <div class="form-note"><span aria-hidden="true">↕</span><p>O saldo é alterado por movimentações de entrada e saída, preservando o histórico.</p></div>
+      <div class="dialog-actions"><button type="button" class="button button-secondary" data-close="product-dialog">Cancelar</button><button type="submit" class="button button-primary" id="save-product">Cadastrar produto</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="movement-dialog" class="form-dialog" aria-labelledby="movement-dialog-title" aria-describedby="movement-dialog-description">
+    <div class="dialog-heading"><div><p class="eyebrow">MOVIMENTAR ESTOQUE</p><h2 id="movement-dialog-title">Registrar movimentação</h2></div><button class="icon-button dialog-close" type="button" aria-label="Fechar formulário de movimentação" data-close="movement-dialog">×</button></div>
+    <p class="dialog-description" id="movement-dialog-description">Registre a quantidade e o contexto da operação.</p>
+    <div class="selected-product"><span class="product-monogram" aria-hidden="true">▦</span><div><strong id="movement-product-name"></strong><span id="movement-product-sku"></span></div><div class="selected-stock"><span>Saldo atual</span><strong id="movement-current-stock"></strong></div></div>
+    <form id="movement-form">
+      <div class="form-error" id="movement-form-error" role="alert" hidden></div>
+      <fieldset class="movement-type"><legend>Tipo de movimentação</legend><div class="segmented-control"><label><input type="radio" name="kind" value="in" checked><span><span aria-hidden="true">↙</span> Entrada</span></label><label><input type="radio" name="kind" value="out"><span><span aria-hidden="true">↗</span> Saída</span></label></div></fieldset>
+      <div class="field"><label for="movement-quantity">Quantidade <span class="field-suffix">unidades</span></label><input id="movement-quantity" name="quantity" type="number" min="1" max="1000000" step="1" inputmode="numeric" value="1" required aria-describedby="movement-quantity-error"><p class="field-error" id="movement-quantity-error" hidden></p></div>
+      <div class="balance-preview" id="balance-preview"><span>Saldo previsto após a operação</span><strong id="movement-next-stock">—</strong></div>
+      <div class="field"><label for="movement-note">Observação <span class="field-suffix">opcional</span></label><textarea id="movement-note" name="note" maxlength="500" rows="3" placeholder="Ex.: Entrada fictícia para testar o fluxo" aria-describedby="movement-note-help movement-note-error"></textarea><div class="field-meta"><span id="movement-note-help">Contexto curto, sem dados pessoais.</span><span id="note-count">0 / 500</span></div><p class="field-error" id="movement-note-error" hidden></p></div>
+      <p class="idempotency-note">Se a conexão falhar, tente novamente neste formulário. O saldo será confirmado pelo servidor.</p>
+      <div class="dialog-actions"><button type="button" class="button button-secondary" data-close="movement-dialog">Cancelar</button><button type="submit" class="button button-primary" id="save-movement">Confirmar entrada</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="toast-mark" aria-hidden="true">✓</span><p id="toast-message"></p><button type="button" class="icon-button" id="dismiss-toast" aria-label="Fechar mensagem">×</button></div>
+</body>
+</html>
