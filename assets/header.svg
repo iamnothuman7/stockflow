@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">StockFlow</title><desc id="desc">Controle de estoque. Movimentos registrados. Saldo consistente.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0b1418"/><stop offset="1" stop-color="#102e27"/></linearGradient>
+ <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#78e7bf" stroke-opacity=".035"/></pattern>
+</defs>
+<rect x="1" y="1" width="1198" height="358" rx="26" fill="url(#bg)" stroke="#28483e"/>
+<rect x="2" y="2" width="1196" height="356" rx="25" fill="url(#grid)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+ <text x="52" y="58" fill="#7ae8c1" font-size="15" font-weight="700" letter-spacing="3">FULL STACK · FASTAPI · SQLITE</text>
+ <text x="50" y="147" fill="#f0faf6" font-size="70" font-weight="700" letter-spacing="-2">StockFlow</text>
+ <text x="54" y="198" fill="#b4c9c0" font-size="23">Controle de estoque.</text>
+ <text x="54" y="231" fill="#b4c9c0" font-size="23">Movimentos registrados. Saldo consistente.</text>
+ <path d="M54 282H1146" stroke="#2a493e"/>
+ <text x="54" y="323" fill="#7fe5bf" font-size="14" font-weight="600" letter-spacing="2">PROJETO DE PORTFÓLIO</text>
+ <text x="1144" y="323" text-anchor="end" fill="#7fe5bf" font-size="15" font-weight="700" letter-spacing="3">DEV</text>
+</g>
+<g transform="translate(875 57)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="242" height="196" rx="18" fill="#10241f" stroke="#31574a"/>
+<path d="M22 39H220" stroke="#31574a"/><circle cx="24" cy="21" r="4" fill="#77e7bb"/><circle cx="39" cy="21" r="4" fill="#31574a"/><circle cx="54" cy="21" r="4" fill="#31574a"/>
+<g stroke="#81edc4" stroke-width="2">
+<path d="M33 77l27-14 27 14v34l-27 14-27-14zM33 77l27 14 27-14M60 91v34M46 70l28 14"/>
+<path d="M33 148h56m-16-9 16 9-16 9"/>
+</g>
+<rect x="111" y="66" width="102" height="32" rx="8" fill="#173e30" stroke="#315c49"/>
+<path d="M125 82h22m-11-11v22" stroke="#7febbe" stroke-width="2"/>
+<path d="M159 82h38" stroke="#6eb59a" stroke-width="4"/>
+<rect x="111" y="112" width="102" height="32" rx="8" stroke="#315c49"/>
+<path d="M125 128h22" stroke="#7febbe" stroke-width="2"/>
+<path d="M159 128h38" stroke="#6eb59a" stroke-width="4"/>
+<path d="M111 169h76" stroke="#376d57" stroke-width="4"/>
+</g>
+</svg>
