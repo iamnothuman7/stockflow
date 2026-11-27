@@ -1,0 +1,16 @@
+StockFlow — validação HTTP local em 2026-11-27T18:14:12.566379+00:00
+Python 3.12.14 | SQLite 3.53.1
+fastapi 0.165.0 | starlette 1.10.0 | pydantic 2.14.4 | uvicorn 0.54.0 | pytest 9.2.0 | httpx2 2.16.2
+Seed CLI: 6 produtos fictícios adicionados.
+Uvicorn real em loopback: GET /api/health -> 200, banco acessível.
+GET / -> 200 HTML, CSP local e ativos sem CDN.
+GET /api-docs -> 200 HTML, CSP local e ativos sem CDN.
+GET /assets/api-docs.js -> 200 (text/javascript; charset=utf-8).
+GET /assets/app.css -> 200 (text/css; charset=utf-8).
+GET /assets/app.js -> 200 (text/javascript; charset=utf-8).
+GET /assets/favicon.svg -> 200 (image/svg+xml).
+GET /api/openapi.json -> 200; contrato de erro 422 consistente.
+Seed via API: 6 produtos, 64 unidades, 2 em reposição, 12 movimentos; valor de referência 193800 centavos (string).
+Fluxo HTTP: cadastro 201; entrada 201; reenvio 200 sem duplicar; saída excessiva 409; saldo final 4.
+ID superior a INTEGER do SQLite: 422, sem erro 500.
+Servidor encerrado; banco temporário removido ao concluir. Nenhum navegador foi utilizado.
